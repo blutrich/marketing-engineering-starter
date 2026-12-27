@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().with_name("check-setup.py")
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts/check_setup.py"
 REQUIRED = ("voice-guide.md", "rules.md", "product.md", "audience.md")
 
 
@@ -79,7 +79,7 @@ class SetupCheckTests(unittest.TestCase):
     def test_default_root_comes_from_script_not_current_directory(self):
         hooks = self.root / "hooks"
         hooks.mkdir()
-        copied_script = hooks / "check-setup.py"
+        copied_script = hooks / "check_setup.py"
         shutil.copyfile(SCRIPT, copied_script)
         result = self.run_check(script=copied_script, include_root=False)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

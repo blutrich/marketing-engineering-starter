@@ -1,14 +1,13 @@
-# Participant inputs and traces may contain private information.
+# Campaign work and logs can hold private information.
 /data/local/
 /activity-log.md
 /output/
 /outputs/
+.claude/
 
 __pycache__/
 *.py[cod]
 .DS_Store
-
-# Local examples need no credentials.
 .env
 .env.*
 !.env.example

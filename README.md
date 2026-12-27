@@ -1,100 +1,133 @@
-# Marketing Engineering — Starter
+<h1 align="center">Marketing Engineering Starter</h1>
 
-A personal, forkable starter by Ofer Blutrich for building a marketing workflow with an AI assistant. Fill in your product, audience, brand and evidence; use separate reviews before deciding whether to publish.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero-still.webp">
+    <img src="assets/hero.webp" width="100%" alt="Marketing Engineer. A 3D engineer in a hard hat packs product, audience, voice, rules, channels and design cards into a box labeled Your brand. A page comes out checked for facts, voice and completeness.">
+  </picture>
+</p>
 
-**Start here:** [setup and first campaign](START_HERE.md) · [templates](data/templates/README.md) · [completed fictional example](data/examples/fieldnote/README.md) · [Hebrew workshop guide](skills/feature-launch-workshop/START_HERE.md)
+<h3 align="center">An empty box for your brand, with a marketing lead inside</h3>
 
-## Choose what to try
+<p align="center">
+  Give it your website. It learns your product, audience and voice,<br>
+  then turns plain requests into copy that three separate reviewers have checked.<br>
+  <strong>You make the final call.</strong>
+</p>
 
-| Your goal | Start with | What runs |
-| --- | --- | --- |
-| Adapt the starter to your own brand | [START_HERE.md](START_HERE.md) | Your assistant follows role instructions; you arrange reviews and make the final decision |
-| See a completed example | [Fieldnote](data/examples/fieldnote/README.md) | Read-only fictional files; no account or setup needed |
-| Run a mistake → correction → review demo | [Workshop](skills/feature-launch-workshop/README.md) | A Python runner replays fictional fixtures and generates an HTML report |
+<p align="center">
+  <a href="START_HERE.md"><strong>Start here</strong></a> &nbsp;&nbsp;
+  <a href="data/examples/fieldnote/README.md">See a finished example</a> &nbsp;&nbsp;
+  <a href="skills/feature-launch-workshop/START_HERE.md">Hebrew workshop</a>
+</p>
 
-Role files are instructions, not automatic enforcement. The setup checker checks missing files and unfilled placeholders. The workshop runner separately tracks version-bound reviews and approvals. Neither Python tool calls a model or publishes content.
+## Start in Claude Code
 
-## Quick start
+```text
+/plugin marketplace add blutrich/marketing-engineering-starter
+/plugin install marketing-starter@marketing-starter
+/reload-plugins
+```
+
+Open an empty project folder and say what you want:
+
+> Set this up for my company. Our site is example.com. The first thing I need is a LinkedIn post about our new feature.
+
+You need Python 3.10 or newer. There is nothing else to install.
+
+<details>
+<summary>Use a cloned copy instead</summary>
+
+Keep the starter and your own project in separate folders. Claude Code protects the files of a plugin it has loaded, so using one folder for both means a permission prompt for every brand file.
 
 ```sh
 git clone https://github.com/blutrich/marketing-engineering-starter.git
-cd marketing-engineering-starter
-python3 hooks/check-setup.py
+mkdir my-marketing
+cd my-marketing
+claude --plugin-dir ../marketing-engineering-starter
 ```
 
-**The first check should report unfinished setup.** The repository deliberately ships with `{{PLACEHOLDERS}}`. Follow the file and token names in its output, or open the folder in your AI coding assistant and paste:
+With another assistant, open the cloned folder itself and ask it to read `AGENTS.md`. The workflows still apply, but the automatic checks in `hooks/` run only in Claude Code.
 
-> Read AGENTS.md and START_HERE.md. Help me fill the brand templates from information I provide. Ask about missing product facts, audience and voice; do not invent them or borrow the fictional example's facts. Keep unresolved fields visible. Then help me prepare one campaign in data/local/my-launch using the templates. Run the setup check and stop before drafting if required inputs are missing.
+</details>
 
-Python 3.10+ is needed for the checks and workshop, with no dependencies to install. You can read and fill the Markdown templates without Python. Your chosen assistant's account or API access is separate.
+## Ask in your own words
 
-## What to fill in
+There are no commands to learn. The lead works out what you mean.
 
-| File | What you provide | Required for |
-| --- | --- | --- |
-| [Product](brand/product.md) | Capabilities, availability, evidence, pricing and limitations | Every real draft |
-| [Audience](brand/audience.md) | One audience, their task, friction, language and objections | Every real draft |
-| [Voice](brand/voice-guide.md) | Vocabulary and examples of acceptable wording | Every real draft |
-| [Rules](brand/rules.md) | Checks reviewers can apply to specific lines | Every real draft |
-| [Design](brand/DESIGN.md) | Approved colors, fonts, logo assets and visual rules | Visual work |
-| [Channels](brand/channels.md) | Purpose and format choices | Your chosen channel |
+| You say | What happens |
+|---|---|
+| "Here's our site, learn our voice" | **Onboarding** fills your brand box and makes a first piece |
+| "Learn our look from our website" | **Onboarding** saves your colors, fonts and shapes in an open [DESIGN.md](https://github.com/google-labs-code/design.md) |
+| "Announce this to customers by email" | **Create** writes a brief and a draft, then runs three reviews |
+| "Is this post safe to publish?" | **Review** checks your copy without rewriting it |
+| "What worked last week?" | **Learn** reads the results and recommends one move |
+| "Where were we?" | **Resume** picks up at the next step |
 
-Use [the template index](data/templates/README.md) for a campaign brief, source register, draft, three review records, handoff and optional lesson. Keep internal sources and runs in `data/local/`, which is ignored by Git. Review changes before pushing customized brand files to a public repository.
+## How a piece gets made
 
-## One campaign, end to end
+<img src="assets/flow.svg" width="100%" alt="You ask, the lead plans, a brief is written, the writer drafts, and three reviewers check facts, voice and completeness. A miss goes back to the writer. A pass comes to you to decide.">
 
-1. **Collect evidence.** Separate available capabilities, plans and unknowns.
-2. **Agree on a brief.** Choose one audience, message, channel, CTA and success measure.
-3. **Write.** The [writer](agents/writer.md) uses the brief, sources and brand files.
-4. **Review separately.** [Facts](agents/fact-checker.md), [voice](agents/brand-guardian.md) and [completeness](agents/completeness-reviewer.md) each produce a verdict on the same version. Changes require fresh reviews.
-5. **Make a human decision.** Record whether this exact draft is approved. Publishing is a separate action.
-6. **Keep a useful lesson.** Record observed feedback and choose explicitly whether to reuse it. No feedback means no invented learning.
+<details>
+<summary>See every step and decision</summary>
 
-The [Fieldnote example](data/examples/fieldnote/README.md) uses fictional product facts and illustrative reviews, not live agent or human approval.
-
-## The four layers
-
-| Layer | Where it lives | What it does here |
-| --- | --- | --- |
-| Brain | `brand/`, `agents/`, `skills/` | Supplies context and role instructions |
-| Visibility | Review and handoff files; local `activity-log.md` | Records checks, decisions and publication evidence when available |
-| Movement | `hooks/log-run.sh`; workshop runner | Local operations invoked by the operator; no installed scheduler or external connector |
-| Memory | `memory/` and campaign lessons | Stores feedback selected for reuse, without retraining a model |
-
-## Check your setup
-
-From the repository root:
-
-```sh
-# Required brand files
-python3 hooks/check-setup.py
-
-# Also check visual guidance
-python3 hooks/check-setup.py --visual
-
-# Include a campaign brief you have prepared
-python3 hooks/check-setup.py --brief data/local/my-launch/brief.md
-
-# A completed fictional fixture passes the same checks
-python3 hooks/check-setup.py --root data/examples/fieldnote --visual --brief campaign-brief.md
-
-# Tests for the setup checker
-python3 -m unittest discover -s hooks -p 'test_*.py' -v
+```mermaid
+flowchart TD
+    ask(["You ask in your own words"]) --> lead["Marketing lead<br/>works out what you mean"]
+    lead --> ready{"Brand box filled?"}
+    ready -- "No" --> onboard["Onboarding<br/>learns your brand from your site"]
+    onboard --> brief["Brief and sources"]
+    ready -- "Yes" --> brief
+    brief --> writer["Writer drafts"]
+    writer --> facts["Facts review"]
+    writer --> voice["Voice review"]
+    writer --> complete["Completeness review"]
+    facts --> pass{"All three pass?"}
+    voice --> pass
+    complete --> pass
+    pass -- "A miss: revise" --> writer
+    pass -- "Third miss: stop and ask" --> you
+    pass -- "Yes" --> you{"You decide"}
+    you -- "Change it" --> writer
+    you -- "Approve" --> publish(["You publish it yourself"])
 ```
 
-A successful check means selected files are present, nonempty and free of recognized placeholders. It does not verify claims, evidence quality, brand fit or approval.
+</details>
 
-## Runnable workshop
+A small Python engine keeps the process honest:
 
-The workshop is a separate exercise with its own configuration. Root `brand/` edits do not automatically configure it.
+- **No brand, no draft.** Writing waits until your brand box and brief are filled in.
+- **Reviews match the exact version.** Change the draft, sources or brand rules and all three reviews must run again.
+- **No endless loops.** After three failed versions, it stops until you say what to change.
+- **Approved is not published.** It never posts for you. It records the link after you do.
 
-```sh
-cd skills/feature-launch-workshop
-python3 harness.py demo --out runs/demo
-```
+The engine can't tell whether a claim is true or whether the copy is good. The reviewers judge that, and they can be wrong. Read the final version yourself.
 
-Open `runs/demo/report.html`. The fictional replay stops at `awaiting_human_approval`; review outcomes are supplied fixtures. For a real exercise, open the workshop directory in your assistant and follow [its guide](skills/feature-launch-workshop/README.md).
+## What's in the box
 
-## License and attribution
+| Folder | Contents |
+|---|---|
+| `brand/` | **Empty.** Product, audience, voice, rules, channels and design |
+| `memory/` | **Empty.** Lessons you choose to keep |
+| `agents/` | The lead, a writer and three reviewers |
+| `skills/` | The five workflows, plus [the intent map](skills/marketing-lead/routing.json) |
+| `scripts/`, `hooks/` | The engine and the automatic checks |
+| `data/` | Templates, a fictional example and your private campaigns |
 
-[MIT](LICENSE). This is Ofer Blutrich's independent educational starter, not an official Base44 distribution. It contains generic templates and fictional examples. See the workshop's [notice](skills/feature-launch-workshop/NOTICE.md) for its inspiration and scope.
+## What's not included
+
+This is a starting point. It covers LinkedIn, email and landing pages, one piece at a time. It does not run ads, SEO programs, video, multi-channel launches or automatic publishing.
+
+Want to see where your marketing setup goes next? [Score it in four minutes](scorecard.md), or [talk to Ofer](https://www.linkedin.com/in/ofer-blutrich).
+
+## Make it yours
+
+- **Add a channel:** write one guide in `skills/create-content/channels/` and link it from [Create content](skills/create-content/SKILL.md).
+- **Add an intent:** add it to `routing.json` and to the lead's workflow table.
+- **Check your changes:** `python3 -m unittest discover -s tests`
+
+If your repository is public, everything in `brand/` is public too. Campaigns in `data/local/` stay out of Git.
+
+## License
+
+[MIT](LICENSE). An independent educational project by Ofer Blutrich, not an official Base44 product. The workshop has its own [notice](skills/feature-launch-workshop/NOTICE.md).

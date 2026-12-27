@@ -1,0 +1,104 @@
+<!doctype html><meta charset="utf-8"><title>3D hero</title><style>body{margin:0;background:#888}canvas{display:block;width:100%!important;height:auto!important}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+// Source for assets/hero.webp: 160 frames at 20 fps, 1200x540. Serve this folder and open the page to preview.
+// Every frame is a pure function of time, so the loop closes exactly.
+import * as T from 'three';
+import {TTFLoader} from 'three/addons/loaders/TTFLoader.js';
+import {FontLoader} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1200,H=540,LOOP=8,FPS=20,Y='#FFC927',I='#1D2A5B';
+const FONT='https://cdn.jsdelivr.net/npm/@fontsource/rubik@5.0.20/files/rubik-latin-800-normal.woff';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(2);r.setSize(W,H,false);
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color(Y);
+const cam=new T.PerspectiveCamera(21.6,W/H,1,100);
+s.add(new T.HemisphereLight('#ffffff','#ffd98a',2.1));
+const sun=new T.DirectionalLight('#fff6e0',2.3);sun.position.set(-5,11,9);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=6;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-5,far:40});s.add(sun);
+const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.ShadowMaterial({color:'#8a5200',opacity:.32}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,...o});
+const mesh=(g,m,p=[0,0,0],parent=s)=>{const x=new T.Mesh(g,m);x.position.set(...p);x.castShadow=x.receiveShadow=true;parent.add(x);return x};
+const M={ink:mat(I),blue:mat('#3E5BD6'),kraft:mat('#D29A5B',{roughness:.9}),dark:mat('#8A5A2B',{roughness:1}),white:mat('#ffffff'),skin:mat('#A9683F'),boot:mat('#5B3A1E'),steel:mat('#C3CBD6',{metalness:.35,roughness:.35}),black:mat('#1a1410'),green:mat('#12A06E')};
+await new FontFace('Rubik8',`url(${FONT})`).load().then(f=>document.fonts.add(f));
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return t};
+const word=(n,w,h,fg,size)=>tex(w,h,g=>{g.fillStyle=fg;g.font=`${size}px Rubik8`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,w/2,h/2+size*.05)});
+const decal=(t,w,h,p,parent)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6}));m.position.set(...p);m.receiveShadow=true;parent.add(m);return m};
+// Headline
+const font=new FontLoader().parse?new (await import('three/addons/loaders/FontLoader.js')).Font(await new TTFLoader().loadAsync(FONT)):null;
+const head=new T.Group();s.add(head);
+for(const [w,y] of [['Marketing',1.86],['Engineer',.38]]){const g=new TextGeometry(w,{font,size:1.07,depth:.5,curveSegments:14,bevelEnabled:true,bevelThickness:.05,bevelSize:.03,bevelSegments:5});mesh(g,[M.ink,M.blue],[0,y,0],head)}
+head.position.set(-6.95,0,.1);head.rotation.y=.13;
+// Box
+const box=new T.Group();box.position.set(2.2,0,.3);box.rotation.y=-.16;s.add(box);
+const bw=2.3,bh=1.5,bd=1.7,th=.07;
+mesh(new T.BoxGeometry(bw,th,bd),M.dark,[0,th/2,0],box);
+for(const z of[-1,1])mesh(new T.BoxGeometry(bw,bh,th),M.kraft,[0,bh/2,z*bd/2],box);
+for(const x of[-1,1])mesh(new T.BoxGeometry(th,bh,bd),M.kraft,[x*bw/2,bh/2,0],box);
+const flap=(w,d,p,axis,a)=>{const g=new T.Group();g.position.set(...p);box.add(g);const m=mesh(new T.BoxGeometry(w,.05,d),M.kraft,[0,0,0],g);m.position[axis==='x'?'z':'x']=(axis==='x'?d:w)/2*(a>0?1:-1);g.rotation[axis]=axis==='x'?a:-a;return g};
+flap(bw,.6,[0,bh,bd/2],'x',.12);flap(bw,.75,[0,bh,-bd/2],'x',-.6);flap(.8,bd,[bw/2,bh,0],'z',.35);flap(.8,bd,[-bw/2,bh,0],'z',-.35);
+mesh(new RoundedBoxGeometry(1.7,.52,.03,3,.015),M.white,[0,.62,bd/2+.05],box);
+decal(word('Your brand',680,208,I,104),1.7,.52,[0,.62,bd/2+.075],box);
+// Cards that go in
+const names=['Product','Audience','Voice','Rules','Channels','Design'];
+const cards=names.map((n,i)=>{const g=new T.Group();s.add(g);const alt=i%2;mesh(new RoundedBoxGeometry(1.75,.62,.16,5,.07),alt?M.blue:M.white,[0,0,0],g);for(const k of[1,-1]){const d=decal(word(n,700,248,alt?'#fff':I,132),1.75,.62,[0,0,k*.085],g);if(k<0)d.rotation.y=Math.PI}return g});
+// The page that comes out
+const page=new T.Group();s.add(page);mesh(new RoundedBoxGeometry(1.75,1.95,.1,5,.05),M.white,[0,0,0],page);
+const sheet=tex(700,780,g=>{['Facts','Voice','Complete'].forEach((n,i)=>{const y=170+i*220;g.fillStyle='#0E8A5F';g.beginPath();g.arc(115,y,62,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=17;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(87,y+2);g.lineTo(107,y+23);g.lineTo(144,y-22);g.stroke();g.fillStyle=I;g.font='84px Rubik8';g.textBaseline='middle';g.fillText(n,205,y+6)})});
+for(const k of[1,-1]){const d=decal(sheet,1.75,1.95,[0,0,k*.055],page);if(k<0)d.rotation.y=Math.PI}
+// The engineer
+const eng=new T.Group();eng.position.set(5.2,0,.2);eng.rotation.y=-.38;s.add(eng);
+const cap=(rad,len)=>new T.CapsuleGeometry(rad,len,10,24);
+for(const x of[-.3,.3]){mesh(new RoundedBoxGeometry(.46,.3,.72,5,.13),M.boot,[x,.15,.1],eng);mesh(cap(.22,.55),M.blue,[x,.72,0],eng)}
+const body=new T.Group();body.position.y=1.05;eng.add(body);
+const belly=mesh(cap(.6,.5),M.blue,[0,.55,0],body);belly.scale.z=.82;
+const shirt=mesh(new T.SphereGeometry(.605,40,24,0,7,0,1.25),M.white,[0,.86,0],body);shirt.scale.z=.84;
+mesh(new RoundedBoxGeometry(.66,.5,.1,5,.05),M.blue,[0,.92,.5],body).rotation.x=-.12;
+for(const x of[-.27,.27]){const b=mesh(cap(.055,.42),M.blue,[x,1.27,.38],body);b.rotation.x=-.75;mesh(new T.SphereGeometry(.06,16,12),M.steel,[x,1.09,.55],body)}
+const belt=mesh(new T.TorusGeometry(.6,.075,12,48),M.boot,[0,.28,0],body);belt.rotation.x=Math.PI/2;belt.scale.y=.84;
+mesh(new RoundedBoxGeometry(.3,.36,.18,4,.06),M.kraft,[.4,.16,.45],body).rotation.y=.6;
+const headG=new T.Group();headG.position.y=1.5;body.add(headG);
+mesh(new T.SphereGeometry(.56,48,32),M.skin,[0,.42,0],headG).scale.set(1,.98,.94);
+for(const x of[-.2,.2]){mesh(new T.SphereGeometry(.065,20,14),M.black,[x,.42,.5],headG).scale.set(1,1.3,.6);mesh(new T.SphereGeometry(.12,20,14),M.skin,[x*2.75,.38,0],headG)}
+mesh(new T.SphereGeometry(.075,20,14),M.skin,[0,.31,.54],headG);
+const smile=mesh(new T.TorusGeometry(.15,.026,10,24,Math.PI*.8),M.black,[0,.27,.475],headG);smile.rotation.z=Math.PI*1.1;smile.rotation.x=.25;
+const hat=new T.Group();hat.position.y=.6;hat.rotation.x=-.1;headG.add(hat);
+mesh(new T.SphereGeometry(.63,48,24,0,7,0,Math.PI/2),M.white,[0,0,0],hat).scale.y=.9;
+mesh(new T.CylinderGeometry(.7,.73,.07,48),M.white,[0,.02,.06],hat).scale.z=1.1;
+for(const x of[-.2,0,.2]){const rib=mesh(new T.TorusGeometry(.6,.05,10,40,Math.PI),x?M.white:M.blue,[x,0,0],hat);rib.rotation.y=Math.PI/2;rib.scale.set(x?.94:1.02,x?.88:.96,1)}
+const arm=side=>{const g=new T.Group();g.position.set(side*.6,1.02,0);body.add(g);mesh(cap(.17,.42),M.white,[0,-.3,0],g);const f=new T.Group();f.position.y=-.6;g.add(f);mesh(cap(.145,.32),M.skin,[0,-.2,0],f);mesh(new T.SphereGeometry(.2,24,18),M.skin,[0,-.46,0],f);g.fore=f;return g};
+const L=arm(-1),R=arm(1);
+const wrench=new T.Group();wrench.position.set(0,-.5,.1);wrench.rotation.x=Math.PI/2;R.fore.add(wrench);
+mesh(new RoundedBoxGeometry(.13,1,.09,4,.04),M.steel,[0,.3,0],wrench);
+const jaw=new T.Shape();jaw.absarc(0,0,.25,Math.PI*.68,Math.PI*2.32);jaw.lineTo(.07,.02);jaw.lineTo(-.07,.02);
+const jm=mesh(new T.ExtrudeGeometry(jaw,{depth:.1,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,curveSegments:24}),M.steel,[0,.9,-.05],wrench);
+// Motion
+const cl=x=>Math.min(1,Math.max(0,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},at=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
+const back=x=>{x=cl(x);return 1+2.4*(x-1)**3+1.4*(x-1)**2};
+function pose(t){
+  const ph=t/LOOP*Math.PI*2;
+  cam.position.set(Math.sin(ph)*1.1,3.55+Math.cos(ph)*.12,19.2);cam.lookAt(-.1,2.3,0);
+  let bump=0;
+  cards.forEach((c,i)=>{const a=.1+i*.62,drop=a+.95,end=drop+.34;const inn=1-(1-at(t,a,a+.6))**3,d=at(t,drop,end)**2;
+    c.visible=t>a&&t<end;c.position.set(2.2+Math.sin(i*2.1)*.12,mix(mix(6.4,3.2,inn),.75,d),.3);
+    c.rotation.set(mix(.9,0,inn)+d*.5,mix(i%2?1.5:-1.5,0,inn),mix(i%2?.5:-.5,(i%2?.06:-.06),inn));c.scale.setScalar(mix(1,.9,d));
+    const k=t-end;if(k>0&&k<.45)bump+=Math.sin(k/.45*Math.PI*2)*(1-k/.45)});
+  const up=back(at(t,4.6,5.35)),down=sm(at(t,7.3,7.8)),lift=up*(1-down);
+  box.scale.set(1+bump*.035,1-bump*.06,1+bump*.035);
+  page.visible=lift>.02;page.position.set(2.2,mix(.75,3.05,lift)+Math.sin((t-5.3)*3)*.035*at(t,5.3,5.8)*(1-down),.3);
+  page.rotation.y=-.1+(1-(1-at(t,4.7,6))**3)*Math.PI*2;page.scale.setScalar(mix(.45,1,cl(lift*1.25)));
+  const cheer=sm(at(t,4.75,5.2))*(1-sm(at(t,6.7,7.4))),hop=Math.abs(Math.sin(at(t,4.95,5.95)*Math.PI*2))*(1-at(t,4.95,6.1)*.4);
+  const work=sm(at(t,0,.4))*(1-sm(at(t,4.2,4.7)));let beat=0;for(let i=0;i<6;i++){const d=t-(1.05+i*.62);if(d>-.2&&d<.42)beat=Math.max(beat,Math.sin(cl((d+.2)/.62)*Math.PI))}
+  eng.position.y=hop*.42;body.scale.y=1+Math.sin(ph*4)*.008-(cheer*(1-hop)*.02);
+  L.rotation.z=-(.25+work*(1.5-beat*.65)+cheer*2.35);L.rotation.x=-work*.35;L.fore.rotation.z=-(work*(.35-beat*.3)+cheer*.15+.1);
+  R.rotation.z=.28+cheer*2.2;R.rotation.x=-.25+Math.sin(ph*2)*.05*(1-cheer);R.fore.rotation.x=-.9*(1-cheer);R.fore.rotation.z=cheer*.2;wrench.rotation.x=mix(Math.PI/2,Math.PI*.96,cheer);
+  headG.rotation.y=-.5*work-.3*cheer;headG.rotation.x=-.12*work+beat*.2-.12*cheer;headG.rotation.z=Math.sin(ph*2)*.03+cheer*.08;
+  r.render(s,cam);
+}
+window.pose=pose;
+window.exportAll=async()=>{const n=LOOP*FPS;for(let i=0;i<n;i++){pose(i/FPS);const b=await new Promise(k=>r.domElement.toBlob(k,'image/png'));await fetch('/frame/'+String(i).padStart(3,'0'),{method:'POST',body:b});window.done=i+1}};
+const q=new URLSearchParams(location.search);
+if(q.has('t'))pose(+q.get('t'));else if(!q.has('hold')){const go=()=>{pose(performance.now()/1000%LOOP);requestAnimationFrame(go)};go()}
+window.ready=true;
+</script>

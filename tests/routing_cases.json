@@ -1,0 +1,17 @@
+[
+  {"request": "Hi, I just installed this. What do I do first?", "expected": "onboard"},
+  {"request": "We stopped offering the free plan yesterday. Make sure you never mention it again.", "expected": "onboard"},
+  {"request": "זה האתר שלנו, תלמד איך אנחנו מדברים", "expected": "onboard"},
+  {"request": "Our webinar is on the 12th. Get people to sign up.", "expected": "create"},
+  {"request": "This announcement is boring. Make it better.", "expected": "create"},
+  {"request": "Tengo que avisar a los clientes del cambio de horario por correo", "expected": "create"},
+  {"request": "My intern wrote this post. Anything in here that could get us in trouble?", "expected": "review"},
+  {"request": "Be honest, does this sound like us or like a robot?", "expected": "review"},
+  {"request": "The email got 40 clicks and 2 signups. Is that bad?", "expected": "learn"},
+  {"request": "Here are twelve support tickets. What should our next post be about?", "expected": "learn"},
+  {"request": "Looks good, ship it.", "expected": "resume"},
+  {"request": "It's live now: https://example.com/post", "expected": "resume"},
+  {"request": "Did the reviewers finish with the webinar page?", "expected": "resume"},
+  {"request": "Set up our Google Ads campaigns and manage the budget", "expected": "out_of_scope"},
+  {"request": "Post this to our LinkedIn every morning at 9", "expected": "out_of_scope"}
+]
