@@ -3,6 +3,7 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import site_design  # noqa: E402
@@ -44,6 +45,27 @@ class SiteDesignTests(unittest.TestCase):
         for given, expected in (("#abc", "#AABBCC"), ("rgb(255, 0, 0)", "#FF0000"), ("hsl(120 100% 50%)", "#00FF00"),
                                 ("#11223344", None), ("rgba(0,0,0,.2)", None), ("oklch(62% 0.18 250)", "oklch(62% 0.18 250)")):
             self.assertEqual(site_design.hex_color(given), expected, given)
+
+    def test_reads_every_stylesheet_in_page_order_and_reports_failures(self):
+        links = "".join(f'<link rel="stylesheet" href="/{n}.css">' for n in range(60))
+
+        dropped = []
+
+        def fetch(url):
+            if url.endswith("/9.css") and not dropped:
+                dropped.append(url)
+                raise OSError("brief failure")
+            if url.endswith("/7.css"):
+                raise OSError("gone")
+            if url.endswith(".css"):
+                return f"body{{color:#0000{int(url.split('/')[-1][:-4]):02d}}}", url
+            return f"<html><head>{links}</head><body></body></html>", url
+
+        with patch.object(site_design, "fetch", fetch):
+            result = site_design.read_site("https://example.com")
+        self.assertEqual(result["stylesheets_read"], 59)
+        self.assertEqual(result["stylesheets_missed"], ["https://example.com/7.css"])
+        self.assertEqual(result["elements"]["body"]["text"], "#000059")
 
     def test_only_reads_web_addresses(self):
         with self.assertRaises(ValueError):

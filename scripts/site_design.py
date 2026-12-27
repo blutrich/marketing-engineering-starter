@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import colorsys
 from html.parser import HTMLParser
 import json
@@ -20,7 +21,7 @@ from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 MAX_BYTES = 5_000_000
-MAX_SHEETS = 25
+MAX_SHEETS = 200  # Far above a normal page. Anything skipped is reported as missed.
 COLOR = re.compile(r"#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^()]*\)|(?:oklch|oklab|lab|lch)\([^()]*\)|\b(?:white|black)\b", re.I)
 VAR = re.compile(r"var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)")
 GENERIC = {"inherit", "initial", "unset", "revert", "serif", "sans-serif", "monospace", "system-ui", "cursive",
@@ -200,13 +201,24 @@ def read_site(url: str) -> dict:
     page.feed(html)
     css, missed = list(page.css), []
     sheets = list(dict.fromkeys(urljoin(final, sheet) for sheet in page.sheets))
-    for sheet in sheets[:MAX_SHEETS]:
-        try:
-            css.append(fetch(sheet)[0])
-        except (OSError, ValueError, URLError):
-            missed.append(sheet)
+
+    def download(sheet: str) -> str | None:
+        for _ in range(2):  # One retry covers a brief network failure.
+            try:
+                return fetch(sheet)[0]
+            except (OSError, ValueError):
+                continue
+        return None
+
+    # Later rules override earlier ones, so keep the page's order.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for sheet, text in zip(sheets, pool.map(download, sheets[:MAX_SHEETS])):
+            if text is None:
+                missed.append(sheet)
+            else:
+                css.append(text)
     missed += sheets[MAX_SHEETS:]
-    return {"page": final, "stylesheets_read": min(len(sheets), MAX_SHEETS) - len([m for m in missed if m in sheets[:MAX_SHEETS]]),
+    return {"page": final, "stylesheets_read": len(sheets) - len(missed),
             "stylesheets_missed": missed, **analyze(page, "\n".join(css))}
 
 
