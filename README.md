@@ -1,55 +1,133 @@
-# Marketing Engineering — Starter
+<h1 align="center">Marketing Engineering Starter</h1>
 
-**The 4-layer AI marketing architecture — Brain · Visibility · Movement · Memory — as a forkable Claude Code starter.**
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero-still.webp">
+    <img src="assets/hero.webp" width="100%" alt="Marketing Engineer. A 3D engineer in a hard hat packs product, audience, voice, rules, channels and design cards into a box labeled Your brand. A page comes out checked for facts, voice and completeness.">
+  </picture>
+</p>
 
-Clone it, fill in YOUR brand, and you have the framework running: a router that refuses to write without a brief, a writer that can't start before reading your voice guide, and a guardian that blocks anything below 9/10.
+<h3 align="center">An empty box for your brand, with a marketing lead inside</h3>
 
-## The 4 layers, mapped to files
+<p align="center">
+  Give it your website. It learns your product, audience and voice,<br>
+  then turns plain requests into copy that three separate reviewers have checked.<br>
+  <strong>You make the final call.</strong>
+</p>
 
-| Layer | The question | Where it lives here |
-|---|---|---|
-| 🧠 **Brain** | How does it think? | `skills/marketing-router/` + `agents/` — specialists with structural enforcement, not one mega-prompt |
-| 👁 **Visibility** | How does the org see what it did? | `activity-log.md` — every run appends one line; share the file |
-| 🦿 **Movement** | What does it actually DO? | `hooks/log-run.sh` — history writes itself; graduate to schedulers and triggers |
-| 💾 **Memory** | What survives between runs? | `memory/` — read at start, updated at end; week 10 beats week 1 |
+<p align="center">
+  <a href="START_HERE.md"><strong>Start here</strong></a> &nbsp;&nbsp;
+  <a href="data/examples/fieldnote/README.md">See a finished example</a> &nbsp;&nbsp;
+  <a href="skills/feature-launch-workshop/START_HERE.md">Hebrew workshop</a>
+</p>
 
-Plus: `brand/` (your voice + design canon — fill-in templates), `CLAUDE.md` (the LLM's operating contract, loaded automatically), `data/content-cards.example.jsonl` (the entity shape: status · guardian score · **evidence** — approved ≠ shipped), and `scorecard.md` (score your stack, find your next build).
+## Start in Claude Code
 
-## Quick start
-
-```bash
-git clone https://github.com/blutrich/marketing-engineering-starter.git
-cd marketing-engineering-starter && claude
+```text
+/plugin marketplace add blutrich/marketing-engineering-starter
+/plugin install marketing-starter@marketing-starter
+/reload-plugins
 ```
 
-1. Fill `brand/voice-guide.md` and `brand/rules.md` (replace every bracket — or ask Claude to interview you; it will).
-2. Ask for content. The router confirms a brief, the writer drafts, the guardian scores. You only see what passed.
-3. When you reject something the guardian passed, say why — the second occurrence becomes a rule. That loop is the whole system.
+Open an empty project folder and say what you want:
 
-## Hands-on feature-launch workshop
+> Set this up for my company. Our site is example.com. The first thing I need is a LinkedIn post about our new feature.
 
-For the runnable exercise, start with [the workshop guide](skills/feature-launch-workshop/README.md) or [the Hebrew guide](skills/feature-launch-workshop/START_HERE.md).
+You need Python 3.10 or newer. There is nothing else to install.
 
-The workshop takes supplied sources through a brief, draft, three reviews, and an explicit human decision. It includes a fictional mistake-and-correction demo, editable role prompts, a worksheet, and a local report. The runner uses Python 3.10+ with no dependencies, model calls, or publishing connectors; your existing assistant can help with the real drafting exercise.
+<details>
+<summary>Use a cloned copy instead</summary>
+
+Keep the starter and your own project in separate folders. Claude Code protects the files of a plugin it has loaded, so using one folder for both means a permission prompt for every brand file.
 
 ```sh
-cd skills/feature-launch-workshop
-python3 harness.py demo --out runs/demo
+git clone https://github.com/blutrich/marketing-engineering-starter.git
+mkdir my-marketing
+cd my-marketing
+claude --plugin-dir ../marketing-engineering-starter
 ```
 
-Open `runs/demo/report.html`. The demo uses saved fictional content and review results and stops before human approval. For the real exercise, open this workshop directory in your assistant and follow its local `AGENTS.md` and guide.
+With another assistant, open the cloned folder itself and ask it to read `AGENTS.md`. The workflows still apply, but the automatic checks in `hooks/` run only in Claude Code.
 
-## Build order
+</details>
 
-1. **Visibility** first — trust before autonomy
-2. **Memory** second — cheap, compounds
-3. **Brain** third — specialists, once you know what good means
-4. **Movement** last — only automate what you already trust
+## Ask in your own words
+
+There are no commands to learn. The lead works out what you mean.
+
+| You say | What happens |
+|---|---|
+| "Here's our site, learn our voice" | **Onboarding** fills your brand box and makes a first piece |
+| "Learn our look from our website" | **Onboarding** saves your colors, fonts and shapes in an open [DESIGN.md](https://github.com/google-labs-code/design.md) |
+| "Announce this to customers by email" | **Create** writes a brief and a draft, then runs three reviews |
+| "Is this post safe to publish?" | **Review** checks your copy without rewriting it |
+| "What worked last week?" | **Learn** reads the results and recommends one move |
+| "Where were we?" | **Resume** picks up at the next step |
+
+## How a piece gets made
+
+<img src="assets/flow.svg" width="100%" alt="You ask, the lead plans, a brief is written, the writer drafts, and three reviewers check facts, voice and completeness. A miss goes back to the writer. A pass comes to you to decide.">
+
+<details>
+<summary>See every step and decision</summary>
+
+```mermaid
+flowchart TD
+    ask(["You ask in your own words"]) --> lead["Marketing lead<br/>works out what you mean"]
+    lead --> ready{"Brand box filled?"}
+    ready -- "No" --> onboard["Onboarding<br/>learns your brand from your site"]
+    onboard --> brief["Brief and sources"]
+    ready -- "Yes" --> brief
+    brief --> writer["Writer drafts"]
+    writer --> facts["Facts review"]
+    writer --> voice["Voice review"]
+    writer --> complete["Completeness review"]
+    facts --> pass{"All three pass?"}
+    voice --> pass
+    complete --> pass
+    pass -- "A miss: revise" --> writer
+    pass -- "Third miss: stop and ask" --> you
+    pass -- "Yes" --> you{"You decide"}
+    you -- "Change it" --> writer
+    you -- "Approve" --> publish(["You publish it yourself"])
+```
+
+</details>
+
+A small Python engine keeps the process honest:
+
+- **No brand, no draft.** Writing waits until your brand box and brief are filled in.
+- **Reviews match the exact version.** Change the draft, sources or brand rules and all three reviews must run again.
+- **No endless loops.** After three failed versions, it stops until you say what to change.
+- **Approved is not published.** It never posts for you. It records the link after you do.
+
+The engine can't tell whether a claim is true or whether the copy is good. The reviewers judge that, and they can be wrong. Read the final version yourself.
+
+## What's in the box
+
+| Folder | Contents |
+|---|---|
+| `brand/` | **Empty.** Product, audience, voice, rules, channels and design |
+| `memory/` | **Empty.** Lessons you choose to keep |
+| `agents/` | The lead, a writer and three reviewers |
+| `skills/` | The five workflows, plus [the intent map](skills/marketing-lead/routing.json) |
+| `scripts/`, `hooks/` | The engine and the automatic checks |
+| `data/` | Templates, a fictional example and your private campaigns |
+
+## What's not included
+
+This is a starting point. It covers LinkedIn, email and landing pages, one piece at a time. It does not run ads, SEO programs, video, multi-channel launches or automatic publishing.
+
+Want to see where your marketing setup goes next? [Score it in four minutes](scorecard.md), or [talk to Ofer](https://www.linkedin.com/in/ofer-blutrich).
+
+## Make it yours
+
+- **Add a channel:** write one guide in `skills/create-content/channels/` and link it from [Create content](skills/create-content/SKILL.md).
+- **Add an intent:** add it to `routing.json` and to the lead's workflow table.
+- **Check your changes:** `python3 -m unittest discover -s tests`
+
+If your repository is public, everything in `brand/` is public too. Campaigns in `data/local/` stay out of Git.
 
 ## License
 
-MIT — take it, fork it, build on it.
-
----
-
-Built by [Ofer Blutrich](https://www.linkedin.com/in/ofer-blutrich). More free tools: [community-pulse](https://github.com/blutrich/community-pulse) · [weekly-competitor-news](https://github.com/blutrich/weekly-competitor-news)
+[MIT](LICENSE). An independent educational project by Ofer Blutrich, not an official Base44 product. The workshop has its own [notice](skills/feature-launch-workshop/NOTICE.md).

@@ -1,0 +1,12 @@
+{
+  "name": "marketing-starter",
+  "owner": { "name": "Ofer Blutrich" },
+  "metadata": { "description": "A brand-neutral marketing starter for Claude Code." },
+  "plugins": [
+    {
+      "name": "marketing-starter",
+      "source": "./",
+      "description": "Fill in your brand once, then ask one marketing lead for posts, emails, pages, reviews and results."
+    }
+  ]
+}

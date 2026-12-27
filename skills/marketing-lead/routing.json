@@ -1,0 +1,41 @@
+{
+  "default": "create",
+  "intents": [
+    {
+      "id": "onboard",
+      "workflow": "onboarding",
+      "when": "The person is new, asks how to start, or wants to set up or change facts about their brand, product, audience, voice or rules.",
+      "not_when": "They want a finished piece and the brand box is already filled.",
+      "examples": ["Set this up for my company", "Here's our website, learn our voice", "We changed our pricing, update what you know"]
+    },
+    {
+      "id": "create",
+      "workflow": "create-content",
+      "when": "The person wants new or rewritten marketing copy for a channel.",
+      "not_when": "They only want an opinion on copy that already exists.",
+      "examples": ["Write a LinkedIn post about our new feature", "Announce this to customers by email", "I need a page for the webinar"]
+    },
+    {
+      "id": "review",
+      "workflow": "review-content",
+      "when": "The person has existing copy and wants it checked, scored or cleared before it goes out.",
+      "not_when": "They ask for the copy to be written or rewritten.",
+      "examples": ["Is this post safe to publish?", "Does this email sound like us?", "Check the claims on this page"]
+    },
+    {
+      "id": "learn",
+      "workflow": "weekly-pulse",
+      "when": "The person wants to understand results, feedback or sources, or decide what to do next from them.",
+      "not_when": "They already chose the piece and want it written.",
+      "examples": ["What worked last week?", "Here are the campaign numbers, what now?", "Summarize this customer feedback"]
+    },
+    {
+      "id": "resume",
+      "workflow": "status",
+      "when": "The person refers to work in progress, asks where things stand, or gives a decision on a draft.",
+      "not_when": "They describe a new piece of work.",
+      "examples": ["Where were we?", "Approved, go ahead", "I published it, here's the link"]
+    }
+  ],
+  "out_of_scope": "Paid ads, SEO programs, video, multi-channel launches and automatic publishing are not included. Say so, then offer the closest single piece this starter can make."
+}

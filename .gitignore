@@ -1,0 +1,13 @@
+# Campaign work and logs can hold private information.
+/data/local/
+/activity-log.md
+/output/
+/outputs/
+.claude/
+
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+!.env.example
