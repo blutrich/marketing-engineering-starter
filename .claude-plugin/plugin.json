@@ -1,6 +1,6 @@
 {
   "name": "marketing-starter",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "An empty box for your brand. One marketing lead understands the request, runs the right workflow, and brings back copy that passed three separate reviews.",
   "author": { "name": "Ofer Blutrich", "url": "https://github.com/blutrich" },
   "homepage": "https://github.com/blutrich/marketing-engineering-starter",

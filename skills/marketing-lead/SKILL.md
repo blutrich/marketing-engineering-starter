@@ -1,6 +1,6 @@
 ---
 name: marketing-lead
-description: Front door for marketing work. Use for any request to set up a brand, write or rewrite marketing copy, check copy before it goes out, read campaign results, or continue a campaign. Works out the intent, runs the matching workflow and stops for a human decision.
+description: Front door for marketing work. Use for any request to set up a brand, write or rewrite marketing copy, check copy before it goes out, read campaign results, teach the team a new repeatable job, or continue a campaign. Works out the intent, runs the matching workflow and stops for a human decision.
 ---
 
 # Marketing lead
@@ -21,6 +21,7 @@ If a listed campaign clearly matches the request, continue it from its `next` li
 
 Read [routing.json](routing.json). Match the outcome the person wants, in any language, against `when` and `not_when`. The examples show meaning and are not keywords.
 
+- A skill in the project's `.claude/skills/` made for this request: use it. The rules below still hold. If that skill has already run and handed a piece back to you, do not start it again. Continue with `create`.
 - One clear match: say what you are doing in one sentence, then start.
 - Two matches that would produce different work: ask one short question.
 - A request with several parts: run them in order, such as onboarding and then the first piece.
@@ -36,6 +37,7 @@ If the brand box has gaps, `create` and `review` start with onboarding. Keep the
 | create-content | [Create content](../create-content/SKILL.md) |
 | review-content | [Review content](../review-content/SKILL.md) |
 | weekly-pulse | [Weekly pulse](../weekly-pulse/SKILL.md) |
+| create-skill | [Create a skill](../create-skill/SKILL.md) |
 | status | The `next` line for that campaign, using the decision steps below |
 
 ## 4. Stop for the person

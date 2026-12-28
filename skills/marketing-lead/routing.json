@@ -30,6 +30,13 @@
       "examples": ["What worked last week?", "Here are the campaign numbers, what now?", "Summarize this customer feedback"]
     },
     {
+      "id": "extend",
+      "workflow": "create-skill",
+      "when": "The person wants the team to learn a repeatable job, channel or format, or wants a skill or a change to this starter audited.",
+      "not_when": "They want one piece of copy now, or are only changing a brand fact.",
+      "examples": ["Teach it to handle our monthly webinars", "Make a skill for customer stories", "Does my new skill fit before I share it?"]
+    },
+    {
       "id": "resume",
       "workflow": "status",
       "when": "The person refers to work in progress, asks where things stand, or gives a decision on a draft.",
@@ -37,5 +44,5 @@
       "examples": ["Where were we?", "Approved, go ahead", "I published it, here's the link"]
     }
   ],
-  "out_of_scope": "Paid ads, SEO programs, video, multi-channel launches and automatic publishing are not included. Say so, then offer the closest single piece this starter can make."
+  "out_of_scope": "Paid ads, SEO programs, video, multi-channel launches and automatic publishing are not included. Say so, then offer the closest single piece this starter can make. A new skill can plan or prepare this work, but never publishes or spends."
 }

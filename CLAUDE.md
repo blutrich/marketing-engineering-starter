@@ -7,7 +7,7 @@
 ## When changing the starter
 
 - Keep it brand-neutral. Real company details never go into skills, agents, templates or tests.
-- Keep one owner per rule. The lead owns intent and human decisions, `create-content` owns the production steps, `scripts/campaign.py` owns state, and each agent owns its own job.
+- Additions follow the [fit rules](skills/create-skill/fit.md), and the skill auditor checks them.
 - Keep it small. A new channel is one guide. Do not add a skill when a guide will do.
 - The engine uses only the Python standard library and supports Python 3.10.
 - Run `python3 -m unittest discover -s tests` before finishing.
