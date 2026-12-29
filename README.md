@@ -62,6 +62,7 @@ There are no commands to learn. The lead works out what you mean.
 | "Announce this to customers by email" | **Create** writes a brief and a draft, then runs three reviews |
 | "Is this post safe to publish?" | **Review** checks your copy without rewriting it |
 | "What worked last week?" | **Learn** reads the results and recommends one move |
+| "Teach it to handle our monthly webinars" | **Extend** builds a new skill, and a separate auditor checks that it fits |
 | "Where were we?" | **Resume** picks up at the next step |
 
 ## How a piece gets made
@@ -109,8 +110,8 @@ The engine can't tell whether a claim is true or whether the copy is good. The r
 |---|---|
 | `brand/` | **Empty.** Product, audience, voice, rules, channels and design |
 | `memory/` | **Empty.** Lessons you choose to keep |
-| `agents/` | The lead, a writer and three reviewers |
-| `skills/` | The five workflows, plus [the intent map](skills/marketing-lead/routing.json) |
+| `agents/` | The lead, a writer, three reviewers and a skill auditor |
+| `skills/` | The workflows, plus [the intent map](skills/marketing-lead/routing.json) |
 | `scripts/`, `hooks/` | The engine and the automatic checks |
 | `data/` | Templates, a fictional example and your private campaigns |
 
@@ -122,8 +123,9 @@ Want to see where your marketing setup goes next? [Score it in four minutes](sco
 
 ## Make it yours
 
-- **Add a channel:** write one guide in `skills/create-content/channels/` and link it from [Create content](skills/create-content/SKILL.md).
-- **Add an intent:** add it to `routing.json` and to the lead's workflow table.
+- **Add your own workflow:** say "teach it to…". Your skill is saved in your project, so updates never overwrite it.
+- **Add a channel to a copy of the starter:** write one guide in `skills/create-content/channels/` and link it from [Create content](skills/create-content/SKILL.md).
+- **Check that a change fits:** ask "Does this change fit?" The auditor uses the [fit rules](skills/create-skill/fit.md).
 - **Check your changes:** `python3 -m unittest discover -s tests`
 
 If your repository is public, everything in `brand/` is public too. Campaigns in `data/local/` stay out of Git.

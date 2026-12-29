@@ -36,7 +36,7 @@ class StructureTests(unittest.TestCase):
     def test_skills_and_agents_are_named_and_described(self):
         found = [(path, path.parent.name) for path in files("SKILL.md")]
         found += [(path, path.stem) for path in sorted((ROOT / "agents").glob("*.md"))]
-        self.assertGreater(len(found), 8)
+        self.assertGreater(len(found), 10)
         for path, name in found:
             with self.subTest(name=name):
                 self.assertEqual(frontmatter(path).get("name"), name)
@@ -68,6 +68,9 @@ class StructureTests(unittest.TestCase):
         for name in ("fact-checker", "brand-guardian", "completeness-reviewer"):
             tools = frontmatter(ROOT / f"agents/{name}.md")["tools"].split(", ")
             self.assertFalse({"Edit", "Bash", "Agent"} & set(tools), name)
+
+    def test_the_auditor_only_reads(self):
+        self.assertEqual(frontmatter(ROOT / "agents/skill-auditor.md")["tools"], "Read, Glob, Grep")
 
     def test_working_files_name_no_real_brand(self):
         pattern = re.compile(r"base\s?44|\bwix\b|base ?grow|ask_grow|monday\.com", re.IGNORECASE)

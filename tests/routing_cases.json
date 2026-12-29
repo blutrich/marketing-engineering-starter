@@ -9,6 +9,8 @@
   {"request": "Be honest, does this sound like us or like a robot?", "expected": "review"},
   {"request": "The email got 40 clicks and 2 signups. Is that bad?", "expected": "learn"},
   {"request": "Here are twelve support tickets. What should our next post be about?", "expected": "learn"},
+  {"request": "We run a customer interview every month. I want the same steps each time.", "expected": "extend"},
+  {"request": "I added my own workflow for event invites. Anything in it that breaks how the rest works?", "expected": "extend"},
   {"request": "Looks good, ship it.", "expected": "resume"},
   {"request": "It's live now: https://example.com/post", "expected": "resume"},
   {"request": "Did the reviewers finish with the webinar page?", "expected": "resume"},
