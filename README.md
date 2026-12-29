@@ -35,6 +35,8 @@ Open an empty project folder and say what you want:
 
 You need Python 3.10 or newer. There is nothing else to install.
 
+Want to change the starter itself? [Make your own copy](https://github.com/blutrich/marketing-engineering-starter/generate) and set it to private before you add any company details.
+
 <details>
 <summary>Use a cloned copy instead</summary>
 
